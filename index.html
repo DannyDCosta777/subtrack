@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SubTrack — Global Subscription Tracker (Step 6)</title>
+  <title>SubTrack — Global Subscription Tracker (v2)</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script>
     tailwind.config = {
@@ -18,8 +18,8 @@
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     }
-  </style><script data-goatcounter="https://subtrack-danny.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
-  
+  </style>
+  <script data-goatcounter="https://subtrack-danny.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
 <body class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen antialiased transition-colors duration-200">
   <div class="max-w-4xl mx-auto px-4 py-8 sm:py-10">
@@ -86,11 +86,11 @@
     </header>
 
     <!-- 2. SUMMARY CARDS (Monthly, Yearly, Active Plans, Next Renewal) -->
-    <section aria-label="Spending summary" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+    <section aria-label="Spending summary" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
       <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
         <p class="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">Monthly Spend</p>
         <p id="monthlyTotal" class="mt-2 text-2xl font-bold text-slate-900 dark:text-white">$0.00</p>
-        <p class="mt-1 text-xs text-slate-400 dark:text-slate-500">Converted per month</p>
+        <p class="mt-1 text-xs text-slate-400 dark:text-slate-500">Active plans per month</p>
       </div>
 
       <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
@@ -112,13 +112,71 @@
       </div>
     </section>
 
+    <!-- 2B. MONTHLY BUDGET CAP & WHAT-IF SAVINGS BANNER -->
+    <section aria-label="Monthly budget progress" class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm mb-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-2.5">
+        <div class="flex items-center gap-2">
+          <h2 class="text-sm font-semibold text-slate-900 dark:text-white">Monthly Budget Cap</h2>
+          <span id="budgetStatusBadge" class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300">
+            On track
+          </span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <label for="budgetCapInput" class="text-xs text-slate-500 dark:text-slate-400">Limit (<span id="budgetCurrencyLabel">USD</span>):</label>
+          <input
+            id="budgetCapInput"
+            type="number"
+            min="1"
+            step="1"
+            aria-label="Monthly budget limit"
+            class="w-24 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 px-2.5 py-1 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          />
+        </div>
+      </div>
+
+      <div class="w-full h-2.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+        <div id="budgetBar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 mt-2 text-xs text-slate-500 dark:text-slate-400">
+        <span id="budgetSummaryText">$0.00 of $75.00 used (0%)</span>
+        <span id="budgetRemainingText">$75.00 remaining</span>
+      </div>
+    </section>
+
+    <!-- What-If Savings Banner (shown when 1+ plans are paused) -->
+    <section
+      id="whatIfBanner"
+      aria-label="What-if savings simulation"
+      class="hidden bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 rounded-2xl px-5 py-3.5 mb-8 flex flex-wrap items-center justify-between gap-3"
+    >
+      <div class="flex items-center gap-2.5">
+        <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-emerald-600 text-white text-xs font-bold shrink-0">
+          $
+        </span>
+        <p id="whatIfText" class="text-xs sm:text-sm font-medium text-emerald-900 dark:text-emerald-200">
+          What-If Savings: You'd save $0.00/mo ($0.00/yr)
+        </p>
+      </div>
+      <button
+        id="reEnableAllBtn"
+        type="button"
+        class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition-colors"
+      >
+        Re-enable all
+      </button>
+    </section>
+
+    <div id="bannerSpacer" class="mb-4"></div>
+
     <!-- 3. ADD / EDIT FORM + CATEGORY BREAKDOWN CHART -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-8">
       <!-- Add / Edit Subscription Form -->
       <section aria-label="Add or edit a subscription" class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-6 border border-slate-200 dark:border-slate-800 shadow-sm">
         <div class="flex items-center justify-between gap-2 mb-4">
           <h2 id="formHeading" class="text-base font-semibold text-slate-900 dark:text-white">Add a Subscription</h2>
-          <span id="formModeBadge" class="text-xs text-slate-400 dark:text-slate-500">Step 6 · Polish Pass</span>
+          <span id="formModeBadge" class="text-xs text-slate-400 dark:text-slate-500">v2 · Budget &amp; Backup</span>
         </div>
 
         <form id="subForm" class="grid grid-cols-1 sm:grid-cols-12 gap-3" novalidate>
@@ -233,14 +291,14 @@
         </div>
 
         <div id="chartEmpty" class="hidden flex-1 flex items-center justify-center text-xs text-slate-400 dark:text-slate-500 py-10">
-          Add a subscription to see your category breakdown.
+          Enable or add a subscription to see your category breakdown.
         </div>
 
         <ul id="categoryLegend" class="mt-4 space-y-1.5 text-xs"></ul>
       </section>
     </div>
 
-    <!-- 4. SUBSCRIPTIONS LIST WITH SEARCH, FILTER, EDIT & CSV EXPORT -->
+    <!-- 4. SUBSCRIPTIONS LIST WITH WHAT-IF TOGGLE, CALENDAR (.ICS), BACKUP & CSV -->
     <section aria-label="Your subscriptions" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
       <div class="px-5 sm:px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-2.5">
@@ -253,6 +311,15 @@
 
         <div class="flex flex-wrap items-center gap-2">
           <button
+            id="exportIcsBtn"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors"
+          >
+            <span>Calendar (.ics)</span>
+            <span id="icsProTag" class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-100 dark:bg-amber-900/60 text-amber-800 dark:text-amber-300">PRO</span>
+          </button>
+
+          <button
             id="exportCsvBtn"
             type="button"
             class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors"
@@ -260,6 +327,23 @@
             <span>Export CSV</span>
             <span id="csvProTag" class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-100 dark:bg-amber-900/60 text-amber-800 dark:text-amber-300">PRO</span>
           </button>
+
+          <button
+            id="backupJsonBtn"
+            type="button"
+            class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors"
+          >
+            Backup
+          </button>
+
+          <button
+            id="restoreJsonBtn"
+            type="button"
+            class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors"
+          >
+            Restore
+          </button>
+          <input id="restoreFileInput" type="file" accept=".json,application/json" class="hidden" />
 
           <button
             id="resetBtn"
@@ -276,836 +360,4 @@
         <div class="flex-1 min-w-[180px]">
           <label for="searchInput" class="sr-only">Search subscriptions</label>
           <input
-            id="searchInput"
-            type="search"
-            placeholder="Search subscriptions..."
-            class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"
-          />
-        </div>
-
-        <div class="flex items-center gap-2">
-          <label for="categoryFilter" class="sr-only">Filter by category</label>
-          <select
-            id="categoryFilter"
-            class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-          >
-            <option value="All">All Categories</option>
-            <option value="Streaming">Streaming</option>
-            <option value="Software">Software</option>
-            <option value="Productivity">Productivity</option>
-            <option value="Cloud">Cloud</option>
-            <option value="Other">Other</option>
-          </select>
-
-          <span id="filterSummary" class="text-xs text-slate-400 dark:text-slate-500 whitespace-nowrap"></span>
-        </div>
-      </div>
-
-      <ul id="subList" class="divide-y divide-slate-100 dark:divide-slate-800"></ul>
-
-      <div id="emptyState" class="hidden px-6 py-12 text-center">
-        <p id="emptyStateTitle" class="text-sm font-medium text-slate-700 dark:text-slate-300">No subscriptions yet</p>
-        <p id="emptyStateSub" class="text-xs text-slate-400 dark:text-slate-500 mt-1">Add your first recurring plan above to calculate your burn rate.</p>
-      </div>
-    </section>
-
-    <!-- 5. UPGRADE TO PRO MODAL (Freemium Paywall Demo) -->
-    <div
-      id="proModal"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="proModalTitle"
-      class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs"
-    >
-      <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 dark:border-slate-800">
-        <div class="flex items-start justify-between gap-3">
-          <div>
-            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-300">
-              SubTrack Pro
-            </span>
-            <h2 id="proModalTitle" class="mt-2 text-lg font-bold text-slate-900 dark:text-white">Unlock Unlimited Tracking &amp; Exports</h2>
-          </div>
-          <button
-            id="closeModalBtn"
-            type="button"
-            aria-label="Close upgrade dialog"
-            class="text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 text-lg leading-none px-1.5 py-0.5 rounded-lg"
-          >
-            &times;
-          </button>
-        </div>
-
-        <p id="proModalReason" class="mt-2 text-xs text-slate-500 dark:text-slate-400">
-          Free accounts include up to 5 subscriptions. Upgrade to Pro for full global control.
-        </p>
-
-        <ul class="mt-4 space-y-2 text-xs text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-slate-950 rounded-xl p-4 border border-slate-100 dark:border-slate-800">
-          <li class="flex items-center gap-2">
-            <span class="text-emerald-600 dark:text-emerald-400 font-bold">&#10003;</span>
-            <span>Track unlimited subscriptions across 10+ currencies</span>
-          </li>
-          <li class="flex items-center gap-2">
-            <span class="text-emerald-600 dark:text-emerald-400 font-bold">&#10003;</span>
-            <span>One-click CSV export for tax &amp; budget spreadsheets</span>
-          </li>
-          <li class="flex items-center gap-2">
-            <span class="text-emerald-600 dark:text-emerald-400 font-bold">&#10003;</span>
-            <span>Simple global pricing: <strong>$4/month</strong> or <strong>$29 lifetime</strong></span>
-          </li>
-        </ul>
-
-        <div class="mt-5 flex flex-col gap-2">
-          <button
-            id="unlockProDemoBtn"
-            type="button"
-            class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition-colors"
-          >
-            Unlock Pro (Instant Demo)
-          </button>
-          <p class="text-[11px] text-center text-slate-400 dark:text-slate-500">
-            In production, this button links to your Paddle or Stripe checkout.
-          </p>
-        </div>
-      </div>
-    </div>
-
-    <!-- Subtle inline toast notification -->
-    <div
-      id="toast"
-      role="status"
-      aria-live="polite"
-      class="fixed bottom-5 right-5 z-40 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs font-medium shadow-lg opacity-0 pointer-events-none transition-opacity duration-200"
-    ></div>
-  </div>
-
-  <!-- 6. JAVASCRIPT (FX, localStorage, Chart.js, Filters, Edit Mode, Dark Mode & CSV) -->
-  <script>
-    const STORAGE_KEY = 'subtrack_v6_data';
-    const FREE_PLAN_LIMIT = 5;
-
-    function dateOffsetISO(daysFromNow) {
-      const d = new Date();
-      d.setDate(d.getDate() + daysFromNow);
-      const y = d.getFullYear();
-      const m = String(d.getMonth() + 1).padStart(2, '0');
-      const day = String(d.getDate()).padStart(2, '0');
-      return `${y}-${m}-${day}`;
-    }
-
-    const DEFAULT_SUBSCRIPTIONS = [
-      { id: 1, name: 'Netflix', price: 15.49, currency: 'USD', cycle: 'monthly', category: 'Streaming', renewalDate: dateOffsetISO(4) },
-      { id: 2, name: 'Spotify Duo', price: 14.99, currency: 'EUR', cycle: 'monthly', category: 'Streaming', renewalDate: dateOffsetISO(11) },
-      { id: 3, name: 'ChatGPT Plus', price: 20.00, currency: 'USD', cycle: 'monthly', category: 'Software', renewalDate: dateOffsetISO(18) },
-      { id: 4, name: 'iCloud+ 2TB', price: 8.99, currency: 'GBP', cycle: 'monthly', category: 'Cloud', renewalDate: dateOffsetISO(6) },
-      { id: 5, name: 'Amazon Prime', price: 139.00, currency: 'USD', cycle: 'yearly', category: 'Other', renewalDate: dateOffsetISO(42) }
-    ];
-
-    const CURRENCIES = {
-      USD: { symbol: '$', decimals: 2 },
-      EUR: { symbol: '€', decimals: 2 },
-      GBP: { symbol: '£', decimals: 2 },
-      CAD: { symbol: 'CA$', decimals: 2 },
-      AUD: { symbol: 'A$', decimals: 2 },
-      JPY: { symbol: '¥', decimals: 0 },
-      CHF: { symbol: 'Fr ', decimals: 2 },
-      SGD: { symbol: 'S$', decimals: 2 },
-      BRL: { symbol: 'R$', decimals: 2 },
-      INR: { symbol: '₹', decimals: 2 }
-    };
-
-    let fxRates = {
-      USD: 1.0,
-      EUR: 0.9132,
-      GBP: 0.7634,
-      CAD: 1.4273,
-      AUD: 1.5024,
-      JPY: 159.56,
-      CHF: 0.8361,
-      SGD: 1.29,
-      BRL: 5.5591,
-      INR: 92.9955
-    };
-
-    const CATEGORY_META = {
-      Streaming:    { badge: 'bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border-rose-100 dark:border-rose-900',       color: '#e11d48' },
-      Software:     { badge: 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border-indigo-100 dark:border-indigo-900', color: '#4f46e5' },
-      Productivity: { badge: 'bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border-amber-100 dark:border-amber-900',    color: '#d97706' },
-      Cloud:        { badge: 'bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 border-sky-100 dark:border-sky-900',          color: '#0284c7' },
-      Other:        { badge: 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700',   color: '#64748b' }
-    };
-
-    // App State
-    let subscriptions = DEFAULT_SUBSCRIPTIONS.map((s) => ({ ...s }));
-    let displayCurrency = 'USD';
-    let isPro = false;
-    let theme = 'light';
-    let editingId = null;
-    let searchQuery = '';
-    let selectedCategory = 'All';
-    let nextId = 6;
-    let categoryChartInstance = null;
-
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('subtrack_v4_data');
-        if (!raw) return;
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed.subscriptions)) {
-          subscriptions = parsed.subscriptions.map((s) => ({
-            ...s,
-            currency: CURRENCIES[s.currency] ? s.currency : 'USD',
-            renewalDate: s.renewalDate || ''
-          }));
-          const maxId = subscriptions.reduce((max, s) => Math.max(max, Number(s.id) || 0), 0);
-          nextId = maxId + 1;
-        }
-        if (parsed.currency && CURRENCIES[parsed.currency]) {
-          displayCurrency = parsed.currency;
-        }
-        if (typeof parsed.isPro === 'boolean') {
-          isPro = parsed.isPro;
-        }
-        if (parsed.theme === 'dark' || parsed.theme === 'light') {
-          theme = parsed.theme;
-        }
-      } catch (err) {
-        // Fallback to in-memory defaults
-      }
-    }
-
-    function saveState() {
-      try {
-        localStorage.setItem(
-          STORAGE_KEY,
-          JSON.stringify({
-            subscriptions,
-            currency: displayCurrency,
-            isPro,
-            theme
-          })
-        );
-      } catch (err) {
-        // Ignore storage errors
-      }
-    }
-
-    async function refreshLiveRates() {
-      const badge = document.getElementById('rateSourceBadge');
-      try {
-        const res = await fetch('https://open.er-api.com/v6/latest/USD');
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const data = await res.json();
-        if (data && data.rates) {
-          Object.keys(CURRENCIES).forEach((code) => {
-            if (typeof data.rates[code] === 'number' && data.rates[code] > 0) {
-              fxRates[code] = data.rates[code];
-            }
-          });
-          badge.textContent = 'Live FX rates';
-          badge.className = 'inline-flex items-center px-2.5 py-1.5 rounded-full text-[11px] font-medium bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 border border-emerald-100 dark:border-emerald-900';
-          render();
-        }
-      } catch (err) {
-        badge.textContent = 'Built-in FX rates';
-      }
-    }
-
-    function convertCurrency(amount, fromCode, toCode) {
-      const fromRate = fxRates[fromCode] || 1;
-      const toRate = fxRates[toCode] || 1;
-      return (amount / fromRate) * toRate;
-    }
-
-    function formatMoney(amount, currencyCode) {
-      const meta = CURRENCIES[currencyCode] || CURRENCIES.USD;
-      return meta.symbol + Number(amount).toLocaleString('en-US', {
-        minimumFractionDigits: meta.decimals,
-        maximumFractionDigits: meta.decimals
-      });
-    }
-
-    function getMonthlyInDisplay(sub) {
-      const rawMonthly = sub.cycle === 'yearly' ? sub.price / 12 : sub.price;
-      return convertCurrency(rawMonthly, sub.currency || 'USD', displayCurrency);
-    }
-
-    function getDaysUntil(isoDate) {
-      if (!isoDate) return null;
-      const parts = isoDate.split('-').map(Number);
-      if (parts.length !== 3 || parts.some(isNaN)) return null;
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
-      const target = new Date(parts[0], parts[1] - 1, parts[2]);
-      return Math.round((target - today) / (1000 * 60 * 60 * 24));
-    }
-
-    function formatShortDate(isoDate) {
-      if (!isoDate) return '';
-      const parts = isoDate.split('-').map(Number);
-      if (parts.length !== 3 || parts.some(isNaN)) return '';
-      const d = new Date(parts[0], parts[1] - 1, parts[2]);
-      return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-    }
-
-    function escapeHtml(text) {
-      const div = document.createElement('div');
-      div.textContent = text;
-      return div.innerHTML;
-    }
-
-    function csvCell(value) {
-      const str = String(value ?? '');
-      if (/[",\n]/.test(str)) {
-        return '"' + str.replace(/"/g, '""') + '"';
-      }
-      return str;
-    }
-
-    // DOM References
-    const subForm = document.getElementById('subForm');
-    const formHeading = document.getElementById('formHeading');
-    const formModeBadge = document.getElementById('formModeBadge');
-    const submitBtn = document.getElementById('submitBtn');
-    const cancelEditBtn = document.getElementById('cancelEditBtn');
-    const subNameInput = document.getElementById('subName');
-    const subPriceInput = document.getElementById('subPrice');
-    const subItemCurrencyInput = document.getElementById('subItemCurrency');
-    const subCycleInput = document.getElementById('subCycle');
-    const subCategoryInput = document.getElementById('subCategory');
-    const subRenewalDateInput = document.getElementById('subRenewalDate');
-    const priceLabel = document.getElementById('priceLabel');
-    const currencySelect = document.getElementById('currencySelect');
-    const themeToggleBtn = document.getElementById('themeToggleBtn');
-    const themeIcon = document.getElementById('themeIcon');
-    const themeLabel = document.getElementById('themeLabel');
-    const resetBtn = document.getElementById('resetBtn');
-    const exportCsvBtn = document.getElementById('exportCsvBtn');
-    const csvProTag = document.getElementById('csvProTag');
-    const searchInput = document.getElementById('searchInput');
-    const categoryFilter = document.getElementById('categoryFilter');
-    const filterSummary = document.getElementById('filterSummary');
-    const formError = document.getElementById('formError');
-    const toastEl = document.getElementById('toast');
-
-    const planBadge = document.getElementById('planBadge');
-    const planLimitHint = document.getElementById('planLimitHint');
-    const upgradeBtn = document.getElementById('upgradeBtn');
-    const proModal = document.getElementById('proModal');
-    const proModalReason = document.getElementById('proModalReason');
-    const closeModalBtn = document.getElementById('closeModalBtn');
-    const unlockProDemoBtn = document.getElementById('unlockProDemoBtn');
-
-    const monthlyTotalEl = document.getElementById('monthlyTotal');
-    const yearlyTotalEl = document.getElementById('yearlyTotal');
-    const subCountEl = document.getElementById('subCount');
-    const nextRenewalNameEl = document.getElementById('nextRenewalName');
-    const nextRenewalMetaEl = document.getElementById('nextRenewalMeta');
-    const subListEl = document.getElementById('subList');
-    const emptyStateEl = document.getElementById('emptyState');
-    const emptyStateTitle = document.getElementById('emptyStateTitle');
-    const emptyStateSub = document.getElementById('emptyStateSub');
-
-    const chartWrapper = document.getElementById('chartWrapper');
-    const chartEmpty = document.getElementById('chartEmpty');
-    const categoryLegend = document.getElementById('categoryLegend');
-    const chartCanvas = document.getElementById('categoryChart');
-
-    let toastTimer = null;
-    function showToast(message) {
-      toastEl.textContent = message;
-      toastEl.classList.remove('opacity-0');
-      toastEl.classList.add('opacity-100');
-      if (toastTimer) clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        toastEl.classList.remove('opacity-100');
-        toastEl.classList.add('opacity-0');
-      }, 2400);
-    }
-
-    function applyTheme() {
-      const root = document.documentElement;
-      if (theme === 'dark') {
-        root.classList.add('dark');
-        themeIcon.innerHTML = '&#9728;';
-        themeLabel.textContent = 'Light';
-      } else {
-        root.classList.remove('dark');
-        themeIcon.innerHTML = '&#9790;';
-        themeLabel.textContent = 'Dark';
-      }
-    }
-
-    function startEditing(sub) {
-      editingId = sub.id;
-      subNameInput.value = sub.name;
-      subPriceInput.value = sub.price;
-      subItemCurrencyInput.value = sub.currency || 'USD';
-      subCycleInput.value = sub.cycle;
-      subCategoryInput.value = sub.category;
-      subRenewalDateInput.value = sub.renewalDate || '';
-      priceLabel.textContent = `Price (${subItemCurrencyInput.value})`;
-      formError.textContent = '';
-
-      formHeading.textContent = `Edit "${sub.name}"`;
-      formModeBadge.textContent = 'Editing mode';
-      formModeBadge.className = 'text-xs font-medium text-indigo-600 dark:text-indigo-400';
-      submitBtn.textContent = 'Save Changes';
-      cancelEditBtn.classList.remove('hidden');
-
-      subForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      subNameInput.focus();
-      render();
-    }
-
-    function exitEditing() {
-      editingId = null;
-      subForm.reset();
-      subItemCurrencyInput.value = displayCurrency;
-      priceLabel.textContent = `Price (${subItemCurrencyInput.value})`;
-      formError.textContent = '';
-
-      formHeading.textContent = 'Add a Subscription';
-      formModeBadge.textContent = 'Step 6 · Polish Pass';
-      formModeBadge.className = 'text-xs text-slate-400 dark:text-slate-500';
-      submitBtn.textContent = '+ Add Subscription';
-      cancelEditBtn.classList.add('hidden');
-    }
-
-    function openProModal(reasonText) {
-      proModalReason.textContent = reasonText || 'Free accounts include up to 5 subscriptions. Upgrade to Pro for unlimited tracking and CSV exports.';
-      proModal.classList.remove('hidden');
-    }
-
-    function closeProModal() {
-      proModal.classList.add('hidden');
-    }
-
-    function exportSubscriptionsCsv() {
-      if (subscriptions.length === 0) {
-        showToast('Add at least one subscription before exporting');
-        return;
-      }
-
-      const headers = [
-        'Service Name',
-        'Category',
-        'Original Price',
-        'Billed Currency',
-        'Billing Cycle',
-        `Monthly Equivalent (${displayCurrency})`,
-        'Next Renewal Date'
-      ];
-
-      const rows = subscriptions.map((sub) => [
-        sub.name,
-        sub.category,
-        Number(sub.price).toFixed(2),
-        sub.currency || 'USD',
-        sub.cycle,
-        getMonthlyInDisplay(sub).toFixed(2),
-        sub.renewalDate || ''
-      ]);
-
-      const csvText = [headers, ...rows].map((r) => r.map(csvCell).join(',')).join('\n');
-      const blob = new Blob([csvText], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = 'subtrack-subscriptions.csv';
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(url);
-      showToast('Exported subtrack-subscriptions.csv');
-    }
-
-    function renderCategoryChart(monthlyTotal) {
-      if (subscriptions.length === 0 || monthlyTotal <= 0) {
-        chartWrapper.classList.add('hidden');
-        chartEmpty.classList.remove('hidden');
-        categoryLegend.innerHTML = '';
-        if (categoryChartInstance) {
-          categoryChartInstance.destroy();
-          categoryChartInstance = null;
-        }
-        return;
-      }
-
-      chartWrapper.classList.remove('hidden');
-      chartEmpty.classList.add('hidden');
-
-      const totalsByCategory = {};
-      subscriptions.forEach((sub) => {
-        const cat = sub.category || 'Other';
-        totalsByCategory[cat] = (totalsByCategory[cat] || 0) + getMonthlyInDisplay(sub);
-      });
-
-      const entries = Object.entries(totalsByCategory).sort((a, b) => b[1] - a[1]);
-      const labels = entries.map(([cat]) => cat);
-      const values = entries.map(([, val]) => Number(val.toFixed(2)));
-      const colors = labels.map((cat) => (CATEGORY_META[cat] || CATEGORY_META.Other).color);
-      const sliceBorder = theme === 'dark' ? '#0f172a' : '#ffffff';
-
-      if (typeof Chart !== 'undefined') {
-        if (categoryChartInstance) {
-          categoryChartInstance.data.labels = labels;
-          categoryChartInstance.data.datasets[0].data = values;
-          categoryChartInstance.data.datasets[0].backgroundColor = colors;
-          categoryChartInstance.data.datasets[0].borderColor = sliceBorder;
-          categoryChartInstance.update();
-        } else {
-          categoryChartInstance = new Chart(chartCanvas.getContext('2d'), {
-            type: 'doughnut',
-            data: {
-              labels,
-              datasets: [{
-                data: values,
-                backgroundColor: colors,
-                borderWidth: 2,
-                borderColor: sliceBorder,
-                hoverOffset: 4
-              }]
-            },
-            options: {
-              responsive: true,
-              maintainAspectRatio: false,
-              cutout: '65%',
-              plugins: {
-                legend: { display: false },
-                tooltip: {
-                  callbacks: {
-                    label: (ctx) => ` ${ctx.label}: ${formatMoney(ctx.parsed, displayCurrency)}/mo`
-                  }
-                }
-              }
-            }
-          });
-        }
-      }
-
-      categoryLegend.innerHTML = entries.map(([cat, val]) => {
-        const pct = Math.round((val / monthlyTotal) * 100);
-        const color = (CATEGORY_META[cat] || CATEGORY_META.Other).color;
-        return `
-          <li class="flex items-center justify-between gap-2">
-            <span class="flex items-center gap-2 text-slate-700 dark:text-slate-300 font-medium">
-              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${color}"></span>
-              ${escapeHtml(cat)}
-            </span>
-            <span class="text-slate-500 dark:text-slate-400">
-              <strong class="text-slate-800 dark:text-slate-100">${formatMoney(val, displayCurrency)}</strong> · ${pct}%
-            </span>
-          </li>
-        `;
-      }).join('');
-    }
-
-    function renderPlanUI() {
-      if (isPro) {
-        planBadge.textContent = 'Pro';
-        planBadge.className = 'inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-300';
-        upgradeBtn.textContent = 'Pro Active (Switch to Free)';
-        upgradeBtn.className = 'inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors';
-        planLimitHint.textContent = 'Unlimited Pro plans';
-        csvProTag.classList.add('hidden');
-      } else {
-        planBadge.textContent = 'Free';
-        planBadge.className = 'inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300';
-        upgradeBtn.textContent = 'Upgrade to Pro';
-        upgradeBtn.className = 'inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-500 hover:bg-amber-600 text-white shadow-sm transition-colors';
-        planLimitHint.textContent = `Free limit: ${subscriptions.length}/${FREE_PLAN_LIMIT} plans`;
-        csvProTag.classList.remove('hidden');
-      }
-    }
-
-    function render() {
-      applyTheme();
-      currencySelect.value = displayCurrency;
-      priceLabel.textContent = `Price (${subItemCurrencyInput.value})`;
-      renderPlanUI();
-
-      const monthlyTotal = subscriptions.reduce((sum, sub) => sum + getMonthlyInDisplay(sub), 0);
-      const yearlyTotal = monthlyTotal * 12;
-
-      monthlyTotalEl.textContent = formatMoney(monthlyTotal, displayCurrency);
-      yearlyTotalEl.textContent = formatMoney(yearlyTotal, displayCurrency);
-      subCountEl.textContent = String(subscriptions.length);
-
-      const upcoming = subscriptions
-        .map((sub) => ({ sub, days: getDaysUntil(sub.renewalDate) }))
-        .filter((item) => item.days !== null && item.days >= 0)
-        .sort((a, b) => a.days - b.days);
-
-      if (upcoming.length > 0) {
-        const next = upcoming[0];
-        nextRenewalNameEl.textContent = next.sub.name;
-        const dayText = next.days === 0 ? 'Today' : next.days === 1 ? 'Tomorrow' : `In ${next.days} days`;
-        nextRenewalMetaEl.textContent = `${dayText} (${formatShortDate(next.sub.renewalDate)})`;
-      } else {
-        nextRenewalNameEl.textContent = '—';
-        nextRenewalMetaEl.textContent = 'No upcoming date';
-      }
-
-      renderCategoryChart(monthlyTotal);
-
-      const q = searchQuery.trim().toLowerCase();
-      const filtered = subscriptions.filter((sub) => {
-        const matchesCat = selectedCategory === 'All' || sub.category === selectedCategory;
-        const matchesQuery = !q || sub.name.toLowerCase().includes(q) || (sub.category || '').toLowerCase().includes(q);
-        return matchesCat && matchesQuery;
-      });
-
-      filterSummary.textContent = filtered.length === subscriptions.length
-        ? `${subscriptions.length} total`
-        : `Showing ${filtered.length} of ${subscriptions.length}`;
-
-      if (filtered.length === 0) {
-        subListEl.innerHTML = '';
-        emptyStateEl.classList.remove('hidden');
-        if (subscriptions.length > 0) {
-          emptyStateTitle.textContent = 'No matching subscriptions';
-          emptyStateSub.textContent = 'Try clearing your search or switching the category filter.';
-        } else {
-          emptyStateTitle.textContent = 'No subscriptions yet';
-          emptyStateSub.textContent = 'Add your first recurring plan above to calculate your burn rate.';
-        }
-        return;
-      }
-
-      emptyStateEl.classList.add('hidden');
-      subListEl.innerHTML = filtered.map((sub) => {
-        const catMeta = CATEGORY_META[sub.category] || CATEGORY_META.Other;
-        const itemCurrency = sub.currency || 'USD';
-        const monthlyConverted = getMonthlyInDisplay(sub);
-        const origText = sub.cycle === 'yearly'
-          ? `${formatMoney(sub.price, itemCurrency)}/yr`
-          : `${formatMoney(sub.price, itemCurrency)}/mo`;
-        const fxNote = itemCurrency !== displayCurrency ? ` · Billed in ${itemCurrency}` : '';
-        const isBeingEdited = editingId === sub.id;
-
-        const daysLeft = getDaysUntil(sub.renewalDate);
-        let renewalBadge = '';
-        if (daysLeft !== null) {
-          if (daysLeft < 0) {
-            renewalBadge = `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">Past (${formatShortDate(sub.renewalDate)})</span>`;
-          } else if (daysLeft <= 7) {
-            const label = daysLeft === 0 ? 'Due today' : daysLeft === 1 ? 'Due tomorrow' : `Due in ${daysLeft}d`;
-            renewalBadge = `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800">${label}</span>`;
-          } else {
-            renewalBadge = `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-50 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">Renews ${formatShortDate(sub.renewalDate)}</span>`;
-          }
-        }
-
-        const rowHighlight = isBeingEdited
-          ? 'bg-indigo-50/70 dark:bg-indigo-950/40'
-          : 'hover:bg-slate-50/70 dark:hover:bg-slate-800/40';
-
-        return `
-          <li class="px-5 sm:px-6 py-4 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 transition-colors ${rowHighlight}">
-            <div class="min-w-0 flex-1">
-              <div class="flex flex-wrap items-center gap-2">
-                <span class="font-medium text-slate-900 dark:text-white truncate">${escapeHtml(sub.name)}</span>
-                <span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium border ${catMeta.badge}">
-                  ${escapeHtml(sub.category)}
-                </span>
-                ${renewalBadge}
-              </div>
-              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">${origText}${fxNote}</p>
-            </div>
-
-            <div class="flex items-center gap-2 sm:gap-3 shrink-0">
-              <div class="text-right mr-1">
-                <p class="text-sm font-semibold text-slate-900 dark:text-white">${formatMoney(monthlyConverted, displayCurrency)}</p>
-                <p class="text-[11px] text-slate-400 dark:text-slate-500">per month</p>
-              </div>
-              <button
-                type="button"
-                data-edit-id="${sub.id}"
-                aria-label="Edit ${escapeHtml(sub.name)}"
-                class="px-2.5 py-1.5 rounded-lg text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 transition-colors"
-              >
-                Edit
-              </button>
-              <button
-                type="button"
-                data-remove-id="${sub.id}"
-                aria-label="Remove ${escapeHtml(sub.name)}"
-                class="px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition-colors"
-              >
-                Remove
-              </button>
-            </div>
-          </li>
-        `;
-      }).join('');
-    }
-
-    // Event Listeners
-    themeToggleBtn.addEventListener('click', () => {
-      theme = theme === 'dark' ? 'light' : 'dark';
-      saveState();
-      render();
-      showToast(theme === 'dark' ? 'Dark mode enabled' : 'Light mode enabled');
-    });
-
-    currencySelect.addEventListener('change', () => {
-      displayCurrency = currencySelect.value;
-      saveState();
-      render();
-      showToast(`Converted totals to ${displayCurrency}`);
-    });
-
-    subItemCurrencyInput.addEventListener('change', () => {
-      priceLabel.textContent = `Price (${subItemCurrencyInput.value})`;
-    });
-
-    searchInput.addEventListener('input', () => {
-      searchQuery = searchInput.value;
-      render();
-    });
-
-    categoryFilter.addEventListener('change', () => {
-      selectedCategory = categoryFilter.value;
-      render();
-    });
-
-    cancelEditBtn.addEventListener('click', () => {
-      exitEditing();
-      render();
-    });
-
-    upgradeBtn.addEventListener('click', () => {
-      if (isPro) {
-        isPro = false;
-        saveState();
-        render();
-        showToast('Switched back to Free plan (for testing)');
-      } else {
-        openProModal('Upgrade to Pro to track unlimited subscriptions and export your data to CSV.');
-      }
-    });
-
-    closeModalBtn.addEventListener('click', closeProModal);
-
-    proModal.addEventListener('click', (event) => {
-      if (event.target === proModal) closeProModal();
-    });
-
-    unlockProDemoBtn.addEventListener('click', () => {
-      isPro = true;
-      saveState();
-      closeProModal();
-      render();
-      showToast('Pro unlocked! Unlimited plans & CSV export enabled.');
-    });
-
-    exportCsvBtn.addEventListener('click', () => {
-      if (!isPro) {
-        openProModal('CSV Export is a Pro feature. Unlock Pro below to download your spreadsheet.');
-        return;
-      }
-      exportSubscriptionsCsv();
-    });
-
-    subForm.addEventListener('submit', (event) => {
-      event.preventDefault();
-      formError.textContent = '';
-
-      if (editingId === null && !isPro && subscriptions.length >= FREE_PLAN_LIMIT) {
-        openProModal(`You've reached the Free plan limit of ${FREE_PLAN_LIMIT} subscriptions. Unlock Pro to add unlimited plans.`);
-        return;
-      }
-
-      const name = subNameInput.value.trim();
-      const price = parseFloat(subPriceInput.value);
-      const currency = subItemCurrencyInput.value;
-      const cycle = subCycleInput.value;
-      const category = subCategoryInput.value;
-      const renewalDate = subRenewalDateInput.value;
-
-      if (!name) {
-        formError.textContent = 'Please enter a service name.';
-        subNameInput.focus();
-        return;
-      }
-
-      if (isNaN(price) || price <= 0) {
-        formError.textContent = 'Please enter a valid price greater than 0.';
-        subPriceInput.focus();
-        return;
-      }
-
-      if (editingId !== null) {
-        subscriptions = subscriptions.map((sub) =>
-          sub.id === editingId
-            ? { ...sub, name, price, currency, cycle, category, renewalDate }
-            : sub
-        );
-        saveState();
-        exitEditing();
-        render();
-        showToast(`Updated ${name}`);
-        return;
-      }
-
-      subscriptions.unshift({
-        id: nextId++,
-        name,
-        price,
-        currency,
-        cycle,
-        category,
-        renewalDate
-      });
-
-      saveState();
-      subForm.reset();
-      subItemCurrencyInput.value = displayCurrency;
-      priceLabel.textContent = `Price (${subItemCurrencyInput.value})`;
-      subNameInput.focus();
-      render();
-      showToast(`Added ${name}`);
-    });
-
-    subListEl.addEventListener('click', (event) => {
-      const editBtn = event.target.closest('button[data-edit-id]');
-      if (editBtn) {
-        const idToEdit = Number(editBtn.getAttribute('data-edit-id'));
-        const found = subscriptions.find((sub) => sub.id === idToEdit);
-        if (found) startEditing(found);
-        return;
-      }
-
-      const removeBtn = event.target.closest('button[data-remove-id]');
-      if (!removeBtn) return;
-
-      const idToRemove = Number(removeBtn.getAttribute('data-remove-id'));
-      const removed = subscriptions.find((sub) => sub.id === idToRemove);
-      subscriptions = subscriptions.filter((sub) => sub.id !== idToRemove);
-      if (editingId === idToRemove) exitEditing();
-      saveState();
-      render();
-      if (removed) showToast(`Removed ${removed.name}`);
-    });
-
-    resetBtn.addEventListener('click', () => {
-      subscriptions = DEFAULT_SUBSCRIPTIONS.map((s) => ({ ...s }));
-      searchQuery = '';
-      selectedCategory = 'All';
-      searchInput.value = '';
-      categoryFilter.value = 'All';
-      exitEditing();
-      nextId = 6;
-      saveState();
-      render();
-      showToast('Sample data restored');
-    });
-
-    // Boot app
-    loadState();
-    subItemCurrencyInput.value = displayCurrency;
-    render();
-    refreshLiveRates();
-  </script>
-</body>
-</html>
+          
