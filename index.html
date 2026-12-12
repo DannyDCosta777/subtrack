@@ -3,6 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#4f46e5" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="SubTrack" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
   <title>SubTrack — Global Subscription Tracker (v2)</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script>
@@ -73,6 +80,14 @@
         >
           <span id="themeIcon" aria-hidden="true">&#9790;</span>
           <span id="themeLabel">Dark</span>
+        </button>
+
+        <button
+          id="installAppBtn"
+          type="button"
+          class="hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition-colors"
+        >
+          Install App
         </button>
 
         <button
@@ -1434,6 +1449,46 @@
       render();
       showToast('Sample data restored');
     });
+
+    // PWA Install Prompt handling
+    const installAppBtn = document.getElementById('installAppBtn');
+    let deferredInstallPrompt = null;
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      if (installAppBtn) installAppBtn.classList.remove('hidden');
+    });
+
+    if (installAppBtn) {
+      installAppBtn.addEventListener('click', async () => {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        try {
+          const choice = await deferredInstallPrompt.userChoice;
+          if (choice && choice.outcome === 'accepted') {
+            showToast('Installing SubTrack...');
+          }
+        } catch (err) {
+          // Ignore prompt dismissal errors
+        }
+        deferredInstallPrompt = null;
+        installAppBtn.classList.add('hidden');
+      });
+    }
+
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      if (installAppBtn) installAppBtn.classList.add('hidden');
+      showToast('SubTrack installed on your device');
+    });
+
+    // Register Service Worker for PWA install & offline cache fallback
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
 
     // Boot app
     loadState();
