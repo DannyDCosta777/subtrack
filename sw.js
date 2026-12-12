@@ -1,4 +1,4 @@
-const CACHE_NAME = 'subtrack-pwa-v1';
+const CACHE_NAME = 'subtrack-pwa-v2';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -34,7 +34,8 @@ self.addEventListener('fetch', (event) => {
   if (
     url.hostname.includes('goatcounter.com') ||
     url.hostname.includes('gc.zgo.at') ||
-    url.hostname.includes('open.er-api.com')
+    url.hostname.includes('open.er-api.com') ||
+    url.hostname.includes('api.gumroad.com')
   ) {
     return;
   }

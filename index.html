@@ -449,21 +449,43 @@
           </li>
           <li class="flex items-center gap-2">
             <span class="text-emerald-600 dark:text-emerald-400 font-bold">&#10003;</span>
-            <span>Simple global pricing: <strong>$4/month</strong> or <strong>$29 lifetime</strong></span>
+            <span>One-time global pricing: <strong>$4.99 early-bird lifetime</strong> (no recurring fees)</span>
           </li>
         </ul>
 
-        <div class="mt-5 flex flex-col gap-2">
-          <button
-            id="unlockProDemoBtn"
-            type="button"
-            class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition-colors"
+        <div class="mt-5 flex flex-col gap-3">
+          <a
+            id="buyProLink"
+            href="https://danny777.gumroad.com/l/subtrack-pro"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold text-center shadow-sm transition-colors block"
           >
-            Unlock Pro (Instant Demo)
-          </button>
-          <p class="text-[11px] text-center text-slate-400 dark:text-slate-500">
-            In production, this button links to your Paddle, Stripe, or Razorpay checkout.
-          </p>
+            Get Lifetime Pro — $4.99
+          </a>
+
+          <div class="pt-3 border-t border-slate-100 dark:border-slate-800">
+            <label for="licenseKeyInput" class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">
+              Already purchased? Paste your Gumroad license key:
+            </label>
+            <div class="flex gap-2">
+              <input
+                id="licenseKeyInput"
+                type="text"
+                placeholder="XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX"
+                autocomplete="off"
+                class="flex-1 min-w-0 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 px-3 py-2 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+              <button
+                id="verifyLicenseBtn"
+                type="button"
+                class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shrink-0 transition-colors"
+              >
+                Unlock
+              </button>
+            </div>
+            <p id="licenseStatusMsg" class="mt-1.5 text-[11px] min-h-[1rem] text-slate-500 dark:text-slate-400" role="status"></p>
+          </div>
         </div>
       </div>
     </div>
@@ -481,6 +503,8 @@
   <script>
     const STORAGE_KEY = 'subtrack_v7_data';
     const FREE_PLAN_LIMIT = 5;
+    const GUMROAD_PRODUCT_ID = 'IO2ZUoAJSVXjK6JGMoTYsg==';
+    const GUMROAD_VERIFY_URL = 'https://api.gumroad.com/v2/licenses/verify';
 
     function dateOffsetISO(daysFromNow) {
       const d = new Date();
@@ -726,7 +750,9 @@
     const proModal = document.getElementById('proModal');
     const proModalReason = document.getElementById('proModalReason');
     const closeModalBtn = document.getElementById('closeModalBtn');
-    const unlockProDemoBtn = document.getElementById('unlockProDemoBtn');
+    const licenseKeyInput = document.getElementById('licenseKeyInput');
+    const verifyLicenseBtn = document.getElementById('verifyLicenseBtn');
+    const licenseStatusMsg = document.getElementById('licenseStatusMsg');
 
     const monthlyTotalEl = document.getElementById('monthlyTotal');
     const yearlyTotalEl = document.getElementById('yearlyTotal');
@@ -1262,12 +1288,13 @@
 
     upgradeBtn.addEventListener('click', () => {
       if (isPro) {
-        isPro = false;
-        saveState();
-        render();
-        showToast('Switched back to Free plan (for testing)');
+        showToast('SubTrack Pro Lifetime is active on this device');
       } else {
-        openProModal('Upgrade to Pro to track unlimited subscriptions and export CSV & Calendar reminders.');
+        if (licenseStatusMsg) {
+          licenseStatusMsg.textContent = '';
+          licenseStatusMsg.className = 'mt-1.5 text-[11px] min-h-[1rem] text-slate-500 dark:text-slate-400';
+        }
+        openProModal('Upgrade to Pro for unlimited subscriptions, CSV export & Calendar (.ics) reminders.');
       }
     });
 
@@ -1277,12 +1304,64 @@
       if (event.target === proModal) closeProModal();
     });
 
-    unlockProDemoBtn.addEventListener('click', () => {
-      isPro = true;
-      saveState();
-      closeProModal();
-      render();
-      showToast('Pro unlocked! Unlimited plans & exports enabled.');
+    async function verifyGumroadLicense() {
+      const key = (licenseKeyInput.value || '').trim();
+      if (!key) {
+        licenseStatusMsg.textContent = 'Please paste your Gumroad license key first.';
+        licenseStatusMsg.className = 'mt-1.5 text-[11px] min-h-[1rem] text-rose-600 dark:text-rose-400';
+        return;
+      }
+
+      verifyLicenseBtn.disabled = true;
+      verifyLicenseBtn.textContent = 'Checking...';
+      licenseStatusMsg.textContent = 'Verifying license key with Gumroad...';
+      licenseStatusMsg.className = 'mt-1.5 text-[11px] min-h-[1rem] text-slate-500 dark:text-slate-400';
+
+      try {
+        const body = new URLSearchParams();
+        body.append('product_id', GUMROAD_PRODUCT_ID);
+        body.append('license_key', key);
+
+        const res = await fetch(GUMROAD_VERIFY_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: body.toString()
+        });
+        const data = await res.json();
+
+        const refunded = Boolean(data && data.purchase && (data.purchase.refunded || data.purchase.chargebacked));
+        if (data && data.success && !refunded) {
+          isPro = true;
+          try {
+            localStorage.setItem('subtrack_license_key', key);
+          } catch (e) {}
+          saveState();
+          licenseKeyInput.value = '';
+          closeProModal();
+          render();
+          showToast('SubTrack Pro unlocked! Thank you for your support.');
+        } else if (refunded) {
+          licenseStatusMsg.textContent = 'This license key was refunded and is no longer active.';
+          licenseStatusMsg.className = 'mt-1.5 text-[11px] min-h-[1rem] text-rose-600 dark:text-rose-400';
+        } else {
+          licenseStatusMsg.textContent = (data && data.message) ? data.message : 'Invalid license key. Please double-check and try again.';
+          licenseStatusMsg.className = 'mt-1.5 text-[11px] min-h-[1rem] text-rose-600 dark:text-rose-400';
+        }
+      } catch (err) {
+        licenseStatusMsg.textContent = 'Could not reach Gumroad to verify right now. Check your connection and try again.';
+        licenseStatusMsg.className = 'mt-1.5 text-[11px] min-h-[1rem] text-rose-600 dark:text-rose-400';
+      } finally {
+        verifyLicenseBtn.disabled = false;
+        verifyLicenseBtn.textContent = 'Unlock';
+      }
+    }
+
+    verifyLicenseBtn.addEventListener('click', verifyGumroadLicense);
+    licenseKeyInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        verifyGumroadLicense();
+      }
     });
 
     exportCsvBtn.addEventListener('click', () => {
