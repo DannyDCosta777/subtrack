@@ -7,9 +7,6 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="SubTrack" />
-  <link rel="manifest" href="manifest.json" />
-  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
-  <link rel="apple-touch-icon" href="icon-192.png" />
   <title>SubTrack — Global Subscription Tracker (v2)</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script>
@@ -456,7 +453,7 @@
         <div class="mt-5 flex flex-col gap-3">
           <a
             id="buyProLink"
-            href="https://danny777.gumroad.com/l/subtrack-pro"
+            href="https://dannybuilds777.gumroad.com/l/subtrack-pro"
             target="_blank"
             rel="noopener noreferrer"
             class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold text-center shadow-sm transition-colors block"
@@ -1561,13 +1558,6 @@
       if (installAppBtn) installAppBtn.classList.add('hidden');
       showToast('SubTrack installed on your device');
     });
-
-    // Register Service Worker for PWA install & offline cache fallback
-    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
-      });
-    }
 
     // Boot app
     loadState();
