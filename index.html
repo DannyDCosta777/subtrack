@@ -7,10 +7,10 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="SubTrack" />
-  <link rel="manifest" href="manifest.json" />
-  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
-  <link rel="apple-touch-icon" href="icon-192.png" />
-  <title>SubTrack — Global Subscription Tracker (v2)</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <title>SubTrack — Global Subscription Tracker (v3)</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script>
     tailwind.config = {
@@ -189,9 +189,15 @@
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-8">
       <!-- Add / Edit Subscription Form -->
       <section aria-label="Add or edit a subscription" class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-6 border border-slate-200 dark:border-slate-800 shadow-sm">
-        <div class="flex items-center justify-between gap-2 mb-4">
+        <div class="flex items-center justify-between gap-2 mb-3">
           <h2 id="formHeading" class="text-base font-semibold text-slate-900 dark:text-white">Add a Subscription</h2>
-          <span id="formModeBadge" class="text-xs text-slate-400 dark:text-slate-500">v2 · Budget &amp; Backup</span>
+          <span id="formModeBadge" class="text-xs text-slate-400 dark:text-slate-500">v3 · Trials, Splits &amp; Forecast</span>
+        </div>
+
+        <!-- Quick-Add Preset Chips -->
+        <div class="mb-4">
+          <p class="text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1.5">Quick-add popular plans:</p>
+          <div id="presetChips" class="flex flex-wrap gap-1.5"></div>
         </div>
 
         <form id="subForm" class="grid grid-cols-1 sm:grid-cols-12 gap-3" novalidate>
@@ -272,6 +278,32 @@
             />
           </div>
 
+          <div class="sm:col-span-6">
+            <label for="subSplitBy" class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Split Cost (Shared Plan)</label>
+            <select
+              id="subSplitBy"
+              class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+            >
+              <option value="1">Solo (1 person)</option>
+              <option value="2">Split ÷ 2 people</option>
+              <option value="3">Split ÷ 3 people</option>
+              <option value="4">Split ÷ 4 people</option>
+              <option value="5">Split ÷ 5 people</option>
+              <option value="6">Split ÷ 6 people</option>
+            </select>
+          </div>
+
+          <div class="sm:col-span-6 flex items-end">
+            <label for="subIsTrial" class="w-full flex items-center gap-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-950 px-3.5 py-2.5 cursor-pointer select-none hover:border-indigo-400 dark:hover:border-indigo-500 transition-colors">
+              <input
+                id="subIsTrial"
+                type="checkbox"
+                class="h-4 w-4 rounded border-slate-300 dark:border-slate-600 text-indigo-600 focus:ring-indigo-500"
+              />
+              <span class="text-xs font-medium text-slate-700 dark:text-slate-200">Free Trial countdown</span>
+            </label>
+          </div>
+
           <div class="sm:col-span-12 flex flex-wrap items-center justify-between gap-3 pt-2">
             <p id="formError" class="text-xs text-rose-600 dark:text-rose-400 min-h-[1rem]" role="alert"></p>
             <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
@@ -313,6 +345,43 @@
       </section>
     </div>
 
+    <!-- 3B. 12-MONTH RENEWAL SPIKE FORECAST (PRO) -->
+    <section aria-label="12-month renewal spike forecast" class="bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-6 border border-slate-200 dark:border-slate-800 shadow-sm mb-8">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div class="flex items-center gap-2">
+          <h2 class="text-base font-semibold text-slate-900 dark:text-white">12-Month Renewal Spike Forecast</h2>
+          <span id="forecastProTag" class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-100 dark:bg-amber-900/60 text-amber-800 dark:text-amber-300">PRO</span>
+        </div>
+        <span id="forecastPeakBadge" class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-medium bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300">
+          Peak month ready
+        </span>
+      </div>
+
+      <div class="relative h-56 w-full rounded-xl overflow-hidden">
+        <div id="forecastChartContainer" class="relative h-56 w-full transition-all duration-200">
+          <canvas id="forecastChart" aria-label="12-month projected cash flow bar chart"></canvas>
+        </div>
+        <div id="forecastLockOverlay" class="hidden absolute inset-0 flex flex-col items-center justify-center text-center p-4 bg-white/70 dark:bg-slate-900/75 backdrop-blur-sm">
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 dark:bg-amber-900/60 text-amber-800 dark:text-amber-300 mb-2">
+            Pro Feature
+          </span>
+          <p class="text-sm font-semibold text-slate-900 dark:text-white max-w-sm">
+            Spot annual renewal spikes before they hit your card
+          </p>
+          <p class="text-xs text-slate-600 dark:text-slate-300 mt-1 mb-3 max-w-sm">
+            See your exact 12-month cash-flow forecast across monthly &amp; yearly renewals.
+          </p>
+          <button
+            id="unlockForecastBtn"
+            type="button"
+            class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold shadow-sm transition-colors"
+          >
+            Unlock Forecast in Pro — $4.99
+          </button>
+        </div>
+      </div>
+    </section>
+
     <!-- 4. SUBSCRIPTIONS LIST WITH WHAT-IF TOGGLE, CALENDAR (.ICS), BACKUP & CSV -->
     <section aria-label="Your subscriptions" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
       <div class="px-5 sm:px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
@@ -325,6 +394,14 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
+          <button
+            id="shareCardBtn"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-50 dark:bg-indigo-950/70 hover:bg-indigo-100 dark:hover:bg-indigo-900/70 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 transition-colors"
+          >
+            <span>Share Card</span>
+          </button>
+
           <button
             id="exportIcsBtn"
             type="button"
@@ -445,7 +522,7 @@
           </li>
           <li class="flex items-center gap-2">
             <span class="text-emerald-600 dark:text-emerald-400 font-bold">&#10003;</span>
-            <span>One-click CSV export &amp; Calendar (.ics) renewal reminders</span>
+            <span>12-Month Renewal Spike Forecast, CSV export &amp; Calendar (.ics) reminders</span>
           </li>
           <li class="flex items-center gap-2">
             <span class="text-emerald-600 dark:text-emerald-400 font-bold">&#10003;</span>
@@ -516,11 +593,22 @@
     }
 
     const DEFAULT_SUBSCRIPTIONS = [
-      { id: 1, name: 'Netflix', price: 15.49, currency: 'USD', cycle: 'monthly', category: 'Streaming', renewalDate: dateOffsetISO(4), active: true },
-      { id: 2, name: 'Spotify Duo', price: 14.99, currency: 'EUR', cycle: 'monthly', category: 'Streaming', renewalDate: dateOffsetISO(11), active: true },
-      { id: 3, name: 'ChatGPT Plus', price: 20.00, currency: 'USD', cycle: 'monthly', category: 'Software', renewalDate: dateOffsetISO(18), active: true },
-      { id: 4, name: 'iCloud+ 2TB', price: 8.99, currency: 'GBP', cycle: 'monthly', category: 'Cloud', renewalDate: dateOffsetISO(6), active: true },
-      { id: 5, name: 'Amazon Prime', price: 139.00, currency: 'USD', cycle: 'yearly', category: 'Other', renewalDate: dateOffsetISO(42), active: true }
+      { id: 1, name: 'Netflix', price: 15.49, currency: 'USD', cycle: 'monthly', category: 'Streaming', renewalDate: dateOffsetISO(4), active: true, isTrial: false, splitBy: 1 },
+      { id: 2, name: 'Spotify Duo', price: 14.99, currency: 'EUR', cycle: 'monthly', category: 'Streaming', renewalDate: dateOffsetISO(11), active: true, isTrial: false, splitBy: 2 },
+      { id: 3, name: 'ChatGPT Plus', price: 20.00, currency: 'USD', cycle: 'monthly', category: 'Software', renewalDate: dateOffsetISO(18), active: true, isTrial: false, splitBy: 1 },
+      { id: 4, name: 'iCloud+ 2TB', price: 8.99, currency: 'GBP', cycle: 'monthly', category: 'Cloud', renewalDate: dateOffsetISO(6), active: true, isTrial: false, splitBy: 1 },
+      { id: 5, name: 'Amazon Prime', price: 139.00, currency: 'USD', cycle: 'yearly', category: 'Other', renewalDate: dateOffsetISO(42), active: true, isTrial: false, splitBy: 1 }
+    ];
+
+    const PRESET_TEMPLATES = [
+      { name: 'Netflix', price: 15.49, currency: 'USD', cycle: 'monthly', category: 'Streaming' },
+      { name: 'Spotify', price: 11.99, currency: 'USD', cycle: 'monthly', category: 'Streaming' },
+      { name: 'YouTube Premium', price: 13.99, currency: 'USD', cycle: 'monthly', category: 'Streaming' },
+      { name: 'ChatGPT Plus', price: 20.00, currency: 'USD', cycle: 'monthly', category: 'Software' },
+      { name: 'iCloud+ 2TB', price: 9.99, currency: 'USD', cycle: 'monthly', category: 'Cloud' },
+      { name: 'Canva Pro', price: 15.00, currency: 'USD', cycle: 'monthly', category: 'Productivity' },
+      { name: 'Notion Plus', price: 12.00, currency: 'USD', cycle: 'monthly', category: 'Productivity' },
+      { name: 'Amazon Prime', price: 139.00, currency: 'USD', cycle: 'yearly', category: 'Other' }
     ];
 
     const CURRENCIES = {
@@ -568,8 +656,10 @@
     let selectedCategory = 'All';
     let nextId = 6;
     let categoryChartInstance = null;
+    let forecastChartInstance = null;
 
     function normalizeSub(s, fallbackId) {
+      const splitNum = parseInt(s.splitBy, 10);
       return {
         id: Number(s.id) || fallbackId,
         name: String(s.name || 'Untitled').slice(0, 80),
@@ -578,7 +668,9 @@
         cycle: s.cycle === 'yearly' ? 'yearly' : 'monthly',
         category: CATEGORY_META[s.category] ? s.category : 'Other',
         renewalDate: typeof s.renewalDate === 'string' ? s.renewalDate : '',
-        active: s.active !== false
+        active: s.active !== false,
+        isTrial: Boolean(s.isTrial),
+        splitBy: (!isNaN(splitNum) && splitNum >= 1 && splitNum <= 6) ? splitNum : 1
       };
     }
 
@@ -662,7 +754,8 @@
     }
 
     function getMonthlyInDisplay(sub) {
-      const rawMonthly = sub.cycle === 'yearly' ? sub.price / 12 : sub.price;
+      const splitBy = Math.max(1, Number(sub.splitBy) || 1);
+      const rawMonthly = (sub.cycle === 'yearly' ? sub.price / 12 : sub.price) / splitBy;
       return convertCurrency(rawMonthly, sub.currency || 'USD', displayCurrency);
     }
 
@@ -714,12 +807,16 @@
     const subCycleInput = document.getElementById('subCycle');
     const subCategoryInput = document.getElementById('subCategory');
     const subRenewalDateInput = document.getElementById('subRenewalDate');
+    const subSplitByInput = document.getElementById('subSplitBy');
+    const subIsTrialInput = document.getElementById('subIsTrial');
+    const presetChipsEl = document.getElementById('presetChips');
     const priceLabel = document.getElementById('priceLabel');
     const currencySelect = document.getElementById('currencySelect');
     const themeToggleBtn = document.getElementById('themeToggleBtn');
     const themeIcon = document.getElementById('themeIcon');
     const themeLabel = document.getElementById('themeLabel');
     const resetBtn = document.getElementById('resetBtn');
+    const shareCardBtn = document.getElementById('shareCardBtn');
     const exportIcsBtn = document.getElementById('exportIcsBtn');
     const icsProTag = document.getElementById('icsProTag');
     const exportCsvBtn = document.getElementById('exportCsvBtn');
@@ -768,6 +865,12 @@
     const chartEmpty = document.getElementById('chartEmpty');
     const categoryLegend = document.getElementById('categoryLegend');
     const chartCanvas = document.getElementById('categoryChart');
+    const forecastChartCanvas = document.getElementById('forecastChart');
+    const forecastChartContainer = document.getElementById('forecastChartContainer');
+    const forecastLockOverlay = document.getElementById('forecastLockOverlay');
+    const forecastProTag = document.getElementById('forecastProTag');
+    const forecastPeakBadge = document.getElementById('forecastPeakBadge');
+    const unlockForecastBtn = document.getElementById('unlockForecastBtn');
 
     let toastTimer = null;
     function showToast(message) {
@@ -802,6 +905,8 @@
       subCycleInput.value = sub.cycle;
       subCategoryInput.value = sub.category;
       subRenewalDateInput.value = sub.renewalDate || '';
+      subSplitByInput.value = String(sub.splitBy || 1);
+      subIsTrialInput.checked = Boolean(sub.isTrial);
       priceLabel.textContent = `Price (${subItemCurrencyInput.value})`;
       formError.textContent = '';
 
@@ -820,11 +925,13 @@
       editingId = null;
       subForm.reset();
       subItemCurrencyInput.value = displayCurrency;
+      subSplitByInput.value = '1';
+      subIsTrialInput.checked = false;
       priceLabel.textContent = `Price (${subItemCurrencyInput.value})`;
       formError.textContent = '';
 
       formHeading.textContent = 'Add a Subscription';
-      formModeBadge.textContent = 'v2 · Budget & Backup';
+      formModeBadge.textContent = 'v3 · Trials, Splits & Forecast';
       formModeBadge.className = 'text-xs text-slate-400 dark:text-slate-500';
       submitBtn.textContent = '+ Add Subscription';
       cancelEditBtn.classList.add('hidden');
@@ -860,17 +967,21 @@
       const headers = [
         'Service Name',
         'Status',
+        'Free Trial',
+        'Split By',
         'Category',
         'Original Price',
         'Billed Currency',
         'Billing Cycle',
-        `Monthly Equivalent (${displayCurrency})`,
+        `Your Monthly Share (${displayCurrency})`,
         'Next Renewal Date'
       ];
 
       const rows = subscriptions.map((sub) => [
         sub.name,
         sub.active !== false ? 'Active' : 'Paused',
+        sub.isTrial ? 'Yes' : 'No',
+        sub.splitBy || 1,
         sub.category,
         Number(sub.price).toFixed(2),
         sub.currency || 'USD',
@@ -895,19 +1006,21 @@
       const events = dated.map((sub) => {
         const dtStart = sub.renewalDate.replace(/-/g, '');
         const rrule = sub.cycle === 'yearly' ? 'RRULE:FREQ=YEARLY' : 'RRULE:FREQ=MONTHLY';
-        const priceStr = formatMoney(sub.price, sub.currency || 'USD');
+        const sharePrice = sub.price / Math.max(1, Number(sub.splitBy) || 1);
+        const priceStr = formatMoney(sharePrice, sub.currency || 'USD');
+        const trialPrefix = sub.isTrial ? '[TRIAL ENDS] ' : '';
         return [
           'BEGIN:VEVENT',
           `UID:subtrack-${sub.id}-${dtStart}@subtrack.app`,
           `DTSTAMP:${stamp}`,
           `DTSTART;VALUE=DATE:${dtStart}`,
           rrule,
-          `SUMMARY:${icsEscape(sub.name)} renewal (${icsEscape(priceStr)})`,
-          `DESCRIPTION:${icsEscape(`Category: ${sub.category} | Billed ${sub.cycle}`)}`,
+          `SUMMARY:${icsEscape(trialPrefix + sub.name)} renewal (${icsEscape(priceStr)})`,
+          `DESCRIPTION:${icsEscape(`Category: ${sub.category} | Billed ${sub.cycle}${sub.splitBy > 1 ? ` | Split ÷${sub.splitBy}` : ''}`)}`,
           'BEGIN:VALARM',
           'TRIGGER:-P1D',
           'ACTION:DISPLAY',
-          `DESCRIPTION:${icsEscape(`${sub.name} renews tomorrow (${priceStr})`)}`,
+          `DESCRIPTION:${icsEscape(`${trialPrefix}${sub.name} renews tomorrow (${priceStr})`)}`,
           'END:VALARM',
           'END:VEVENT'
         ].join('\r\n');
@@ -929,7 +1042,7 @@
     function backupJson() {
       const payload = JSON.stringify({
         app: 'SubTrack',
-        version: 2,
+        version: 3,
         exportedAt: new Date().toISOString(),
         currency: displayCurrency,
         budgetCapUSD,
@@ -1053,6 +1166,331 @@
       }).join('');
     }
 
+    function renderPresetChips() {
+      if (!presetChipsEl) return;
+      presetChipsEl.innerHTML = PRESET_TEMPLATES.map((p, idx) => `
+        <button
+          type="button"
+          data-preset-idx="${idx}"
+          class="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 hover:text-indigo-700 dark:hover:text-indigo-300 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700 transition-colors"
+        >
+          + ${escapeHtml(p.name)}
+        </button>
+      `).join('');
+    }
+
+    function renderForecastChart(activeSubs) {
+      if (!forecastChartCanvas) return;
+
+      const now = new Date();
+      const baseYear = now.getFullYear();
+      const baseMonth = now.getMonth();
+      const labels = [];
+      const totals = new Array(12).fill(0);
+      const annualNotes = Array.from({ length: 12 }, () => []);
+
+      for (let i = 0; i < 12; i++) {
+        const d = new Date(baseYear, baseMonth + i, 1);
+        labels.push(d.toLocaleDateString('en-US', { month: 'short' }));
+      }
+
+      activeSubs.forEach((sub) => {
+        const splitBy = Math.max(1, Number(sub.splitBy) || 1);
+        const shareOrig = sub.price / splitBy;
+        const shareDisplay = convertCurrency(shareOrig, sub.currency || 'USD', displayCurrency);
+        if (sub.cycle === 'yearly') {
+          let targetIdx = 0;
+          if (/^\d{4}-\d{2}-\d{2}$/.test(sub.renewalDate || '')) {
+            const parts = sub.renewalDate.split('-').map(Number);
+            const renMonth = parts[1] - 1;
+            targetIdx = (renMonth - baseMonth + 12) % 12;
+          }
+          totals[targetIdx] += shareDisplay;
+          annualNotes[targetIdx].push(sub.name);
+        } else {
+          for (let i = 0; i < 12; i++) {
+            totals[i] += shareDisplay;
+          }
+        }
+      });
+
+      const roundedTotals = totals.map((v) => Number(v.toFixed(2)));
+      let peakIdx = 0;
+      for (let i = 1; i < roundedTotals.length; i++) {
+        if (roundedTotals[i] > roundedTotals[peakIdx]) peakIdx = i;
+      }
+
+      if (roundedTotals[peakIdx] > 0) {
+        forecastPeakBadge.textContent = `Peak: ${labels[peakIdx]} · ${formatMoney(roundedTotals[peakIdx], displayCurrency)}`;
+      } else {
+        forecastPeakBadge.textContent = 'Add active plans to project';
+      }
+
+      if (isPro) {
+        forecastProTag.classList.add('hidden');
+        forecastLockOverlay.classList.add('hidden');
+        forecastChartContainer.classList.remove('blur-[3px]', 'pointer-events-none', 'select-none');
+      } else {
+        forecastProTag.classList.remove('hidden');
+        forecastLockOverlay.classList.remove('hidden');
+        forecastChartContainer.classList.add('blur-[3px]', 'pointer-events-none', 'select-none');
+      }
+
+      const barColors = roundedTotals.map((_, i) =>
+        i === peakIdx && roundedTotals[peakIdx] > 0
+          ? '#f59e0b'
+          : (theme === 'dark' ? '#6366f1' : '#4f46e5')
+      );
+      const tickColor = theme === 'dark' ? '#94a3b8' : '#64748b';
+      const gridColor = theme === 'dark' ? 'rgba(148,163,184,0.12)' : 'rgba(148,163,184,0.2)';
+
+      if (typeof Chart !== 'undefined') {
+        if (forecastChartInstance) {
+          forecastChartInstance.data.labels = labels;
+          forecastChartInstance.data.datasets[0].data = roundedTotals;
+          forecastChartInstance.data.datasets[0].backgroundColor = barColors;
+          forecastChartInstance.options.scales.x.ticks.color = tickColor;
+          forecastChartInstance.options.scales.y.ticks.color = tickColor;
+          forecastChartInstance.options.scales.y.grid.color = gridColor;
+          forecastChartInstance.update();
+        } else {
+          forecastChartInstance = new Chart(forecastChartCanvas.getContext('2d'), {
+            type: 'bar',
+            data: {
+              labels,
+              datasets: [{
+                label: 'Projected Spend',
+                data: roundedTotals,
+                backgroundColor: barColors,
+                borderRadius: 6,
+                maxBarThickness: 32
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: { display: false },
+                tooltip: {
+                  callbacks: {
+                    label: (ctx) => {
+                      const idx = ctx.dataIndex;
+                      const base = ` ${formatMoney(ctx.parsed.y, displayCurrency)}`;
+                      const annuals = annualNotes[idx];
+                      return annuals && annuals.length > 0
+                        ? `${base} (Annual: ${annuals.join(', ')})`
+                        : base;
+                    }
+                  }
+                }
+              },
+              scales: {
+                x: {
+                  grid: { display: false },
+                  ticks: { color: tickColor, font: { size: 11 } }
+                },
+                y: {
+                  beginAtZero: true,
+                  grid: { color: gridColor },
+                  ticks: {
+                    color: tickColor,
+                    font: { size: 11 },
+                    callback: (v) => formatMoney(v, displayCurrency)
+                  }
+                }
+              }
+            }
+          });
+        }
+      }
+    }
+
+    async function shareBurnRateCard() {
+      const activeSubs = subscriptions.filter((sub) => sub.active !== false);
+      const monthlyTotal = activeSubs.reduce((sum, sub) => sum + getMonthlyInDisplay(sub), 0);
+      const yearlyTotal = monthlyTotal * 12;
+      const capInDisplay = Math.max(1, convertCurrency(budgetCapUSD, 'USD', displayCurrency));
+      const pct = Math.round((monthlyTotal / capInDisplay) * 100);
+
+      const totalsByCategory = {};
+      activeSubs.forEach((sub) => {
+        const cat = sub.category || 'Other';
+        totalsByCategory[cat] = (totalsByCategory[cat] || 0) + getMonthlyInDisplay(sub);
+      });
+      const topCats = Object.entries(totalsByCategory).sort((a, b) => b[1] - a[1]).slice(0, 4);
+
+      const canvas = document.createElement('canvas');
+      canvas.width = 1080;
+      canvas.height = 1080;
+      const ctx = canvas.getContext('2d');
+
+      // Background gradient
+      const bg = ctx.createLinearGradient(0, 0, 1080, 1080);
+      bg.addColorStop(0, '#090d1a');
+      bg.addColorStop(1, '#111827');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, 1080, 1080);
+
+      // Subtle indigo glow
+      const glow = ctx.createRadialGradient(860, 180, 30, 860, 180, 420);
+      glow.addColorStop(0, 'rgba(99, 102, 241, 0.28)');
+      glow.addColorStop(1, 'rgba(99, 102, 241, 0)');
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, 1080, 1080);
+
+      function roundRect(x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + w - r, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+        ctx.lineTo(x + w, y + h - r);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        ctx.lineTo(x + r, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+      }
+
+      // Brand header
+      roundRect(76, 72, 68, 68, 18);
+      ctx.fillStyle = '#4f46e5';
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '700 38px Inter, system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('S', 110, 108);
+
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '700 36px Inter, system-ui, sans-serif';
+      ctx.fillText('SubTrack', 164, 106);
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '500 22px Inter, system-ui, sans-serif';
+      ctx.fillText('MY SUBSCRIPTION BURN RATE', 164, 138);
+
+      // Hero Monthly & Yearly Card
+      roundRect(76, 188, 928, 300, 32);
+      ctx.fillStyle = 'rgba(30, 41, 59, 0.72)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.2)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '600 22px Inter, system-ui, sans-serif';
+      ctx.fillText('MONTHLY SPEND', 124, 250);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '700 84px Inter, system-ui, sans-serif';
+      ctx.fillText(formatMoney(monthlyTotal, displayCurrency), 124, 344);
+
+      ctx.fillStyle = '#818cf8';
+      ctx.font = '600 34px Inter, system-ui, sans-serif';
+      ctx.fillText(`${formatMoney(yearlyTotal, displayCurrency)} / year`, 124, 412);
+
+      // Stat Pills
+      const statusColor = pct >= 100 ? '#f43f5e' : pct >= 75 ? '#f59e0b' : '#10b981';
+      const statusLabel = pct >= 100 ? `Over budget (${pct}%)` : pct >= 75 ? `Near cap (${pct}%)` : `On track (${pct}% of cap)`;
+
+      roundRect(76, 520, 444, 126, 24);
+      ctx.fillStyle = 'rgba(30, 41, 59, 0.65)';
+      ctx.fill();
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '600 20px Inter, system-ui, sans-serif';
+      ctx.fillText('ACTIVE PLANS', 112, 568);
+      ctx.fillStyle = '#34d399';
+      ctx.font = '700 40px Inter, system-ui, sans-serif';
+      ctx.fillText(`${activeSubs.length} subscription${activeSubs.length === 1 ? '' : 's'}`, 112, 620);
+
+      roundRect(560, 520, 444, 126, 24);
+      ctx.fillStyle = 'rgba(30, 41, 59, 0.65)';
+      ctx.fill();
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '600 20px Inter, system-ui, sans-serif';
+      ctx.fillText('BUDGET CAP', 596, 568);
+      ctx.fillStyle = statusColor;
+      ctx.font = '700 32px Inter, system-ui, sans-serif';
+      ctx.fillText(statusLabel, 596, 620);
+
+      // Top Categories Breakdown
+      roundRect(76, 678, 928, 272, 28);
+      ctx.fillStyle = 'rgba(30, 41, 59, 0.65)';
+      ctx.fill();
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = '600 22px Inter, system-ui, sans-serif';
+      ctx.fillText('TOP CATEGORIES', 112, 728);
+
+      if (topCats.length === 0) {
+        ctx.fillStyle = '#64748b';
+        ctx.font = '500 24px Inter, system-ui, sans-serif';
+        ctx.fillText('No active subscriptions yet', 112, 790);
+      } else {
+        topCats.forEach(([cat, val], idx) => {
+          const y = 776 + idx * 44;
+          const sharePct = monthlyTotal > 0 ? Math.round((val / monthlyTotal) * 100) : 0;
+          const color = (CATEGORY_META[cat] || CATEGORY_META.Other).color;
+
+          ctx.beginPath();
+          ctx.arc(124, y - 7, 8, 0, Math.PI * 2);
+          ctx.fillStyle = color;
+          ctx.fill();
+
+          ctx.fillStyle = '#f1f5f9';
+          ctx.font = '600 24px Inter, system-ui, sans-serif';
+          ctx.textAlign = 'left';
+          ctx.fillText(cat, 148, y);
+
+          ctx.fillStyle = '#94a3b8';
+          ctx.font = '600 24px Inter, system-ui, sans-serif';
+          ctx.textAlign = 'right';
+          ctx.fillText(`${formatMoney(val, displayCurrency)}/mo · ${sharePct}%`, 968, y);
+        });
+      }
+
+      // Footer
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#64748b';
+      ctx.font = '500 22px Inter, system-ui, sans-serif';
+      const footerText = isPro
+        ? `SubTrack Pro · ${new Date().toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}`
+        : 'Tracked with SubTrack · dannydcosta777.github.io/subtrack';
+      ctx.fillText(footerText, 540, 1018);
+
+      canvas.toBlob(async (blob) => {
+        if (!blob) {
+          showToast('Could not generate share card');
+          return;
+        }
+        const filename = `subtrack-burn-rate-${dateOffsetISO(0)}.png`;
+        try {
+          const file = new File([blob], filename, { type: 'image/png' });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({
+              files: [file],
+              title: 'My SubTrack Burn Rate',
+              text: `My monthly subscription burn rate is ${formatMoney(monthlyTotal, displayCurrency)}/mo (${formatMoney(yearlyTotal, displayCurrency)}/yr).`
+            });
+            showToast('Shared burn-rate card');
+            return;
+          }
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+        showToast('Downloaded burn-rate card PNG');
+      }, 'image/png');
+    }
+
     function renderPlanUI() {
       if (isPro) {
         planBadge.textContent = 'Pro';
@@ -1118,6 +1556,7 @@
       }
 
       renderCategoryChart(activeSubs, monthlyTotal);
+      renderForecastChart(activeSubs);
 
       const q = searchQuery.trim().toLowerCase();
       const filtered = subscriptions.filter((sub) => {
@@ -1149,15 +1588,32 @@
         const catMeta = CATEGORY_META[sub.category] || CATEGORY_META.Other;
         const itemCurrency = sub.currency || 'USD';
         const monthlyConverted = getMonthlyInDisplay(sub);
+        const splitBy = Math.max(1, Number(sub.splitBy) || 1);
         const origText = sub.cycle === 'yearly'
           ? `${formatMoney(sub.price, itemCurrency)}/yr`
           : `${formatMoney(sub.price, itemCurrency)}/mo`;
+        const splitNote = splitBy > 1 ? ` · Your 1/${splitBy} share` : '';
         const fxNote = itemCurrency !== displayCurrency ? ` · Billed in ${itemCurrency}` : '';
         const isBeingEdited = editingId === sub.id;
 
+        const splitBadge = splitBy > 1
+          ? `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800">Split ÷${splitBy}</span>`
+          : '';
+
         const daysLeft = getDaysUntil(sub.renewalDate);
         let renewalBadge = '';
-        if (daysLeft !== null && isActive) {
+        if (!isActive) {
+          renewalBadge = `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">Paused (What-If)</span>`;
+        } else if (sub.isTrial) {
+          if (daysLeft === null) {
+            renewalBadge = `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-rose-50 dark:bg-rose-950/70 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800">FREE TRIAL</span>`;
+          } else if (daysLeft < 0) {
+            renewalBadge = `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-rose-50 dark:bg-rose-950/70 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800">TRIAL · Ended (${formatShortDate(sub.renewalDate)})</span>`;
+          } else {
+            const label = daysLeft === 0 ? 'Ends today' : daysLeft === 1 ? '1d left' : `${daysLeft}d left`;
+            renewalBadge = `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-rose-50 dark:bg-rose-950/70 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800">TRIAL · ${label}</span>`;
+          }
+        } else if (daysLeft !== null) {
           if (daysLeft < 0) {
             renewalBadge = `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">Past (${formatShortDate(sub.renewalDate)})</span>`;
           } else if (daysLeft <= 7) {
@@ -1166,8 +1622,6 @@
           } else {
             renewalBadge = `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-50 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">Renews ${formatShortDate(sub.renewalDate)}</span>`;
           }
-        } else if (!isActive) {
-          renewalBadge = `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">Paused (What-If)</span>`;
         }
 
         const rowHighlight = isBeingEdited
@@ -1203,9 +1657,10 @@
                   <span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium border ${catMeta.badge}">
                     ${escapeHtml(sub.category)}
                   </span>
+                  ${splitBadge}
                   ${renewalBadge}
                 </div>
-                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">${origText}${fxNote}</p>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">${origText}${splitNote}${fxNote}</p>
               </div>
             </div>
 
@@ -1364,6 +1819,39 @@
       }
     });
 
+    if (presetChipsEl) {
+      presetChipsEl.addEventListener('click', (event) => {
+        const chip = event.target.closest('button[data-preset-idx]');
+        if (!chip) return;
+        const idx = Number(chip.getAttribute('data-preset-idx'));
+        const preset = PRESET_TEMPLATES[idx];
+        if (!preset) return;
+        if (editingId !== null) exitEditing();
+        subNameInput.value = preset.name;
+        subPriceInput.value = preset.price;
+        subItemCurrencyInput.value = preset.currency;
+        subCycleInput.value = preset.cycle;
+        subCategoryInput.value = preset.category;
+        subRenewalDateInput.value = dateOffsetISO(30);
+        subSplitByInput.value = '1';
+        subIsTrialInput.checked = false;
+        priceLabel.textContent = `Price (${preset.currency})`;
+        formError.textContent = '';
+        subPriceInput.focus();
+        showToast(`Pre-filled ${preset.name} — tap Add to save`);
+      });
+    }
+
+    if (shareCardBtn) {
+      shareCardBtn.addEventListener('click', shareBurnRateCard);
+    }
+
+    if (unlockForecastBtn) {
+      unlockForecastBtn.addEventListener('click', () => {
+        openProModal('The 12-Month Renewal Spike Forecast is a Pro feature. Unlock Lifetime Pro for $4.99.');
+      });
+    }
+
     exportCsvBtn.addEventListener('click', () => {
       if (!isPro) {
         openProModal('CSV Export is a Pro feature. Unlock Pro below to download your spreadsheet.');
@@ -1437,6 +1925,8 @@
       const cycle = subCycleInput.value;
       const category = subCategoryInput.value;
       const renewalDate = subRenewalDateInput.value;
+      const splitBy = Math.min(6, Math.max(1, parseInt(subSplitByInput.value, 10) || 1));
+      const isTrial = Boolean(subIsTrialInput.checked);
 
       if (!name) {
         formError.textContent = 'Please enter a service name.';
@@ -1453,7 +1943,7 @@
       if (editingId !== null) {
         subscriptions = subscriptions.map((sub) =>
           sub.id === editingId
-            ? { ...sub, name, price, currency, cycle, category, renewalDate }
+            ? { ...sub, name, price, currency, cycle, category, renewalDate, splitBy, isTrial }
             : sub
         );
         saveState();
@@ -1471,12 +1961,16 @@
         cycle,
         category,
         renewalDate,
-        active: true
+        active: true,
+        splitBy,
+        isTrial
       });
 
       saveState();
       subForm.reset();
       subItemCurrencyInput.value = displayCurrency;
+      subSplitByInput.value = '1';
+      subIsTrialInput.checked = false;
       priceLabel.textContent = `Price (${subItemCurrencyInput.value})`;
       subNameInput.focus();
       render();
@@ -1562,18 +2056,18 @@
       showToast('SubTrack installed on your device');
     });
 
-    // Register Service Worker for PWA installability & offline fallback
+    // Boot app
+    loadState();
+    renderPresetChips();
+    subItemCurrencyInput.value = displayCurrency;
+    render();
+    refreshLiveRates();
+    // Register PWA Service Worker
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
       });
     }
-
-    // Boot app
-    loadState();
-    subItemCurrencyInput.value = displayCurrency;
-    render();
-    refreshLiveRates();
   </script>
 </body>
 </html>

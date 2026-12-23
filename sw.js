@@ -1,4 +1,4 @@
-const CACHE_NAME = 'subtrack-pwa-v4';
+const CACHE_NAME = 'subtrack-pwa-v5';
 const CORE_ASSETS = [
   './',
   './index.html',
