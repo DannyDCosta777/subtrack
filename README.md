@@ -1,18 +1,18 @@
-# SubTrack — Global Subscription & Burn-Rate Tracker (v3)
+# SubTrack v3
 
-A lightweight, privacy-first web app to track recurring subscriptions, visualize monthly spending, and catch renewals before they hit—built 100% on an Android phone with zero sign-up required.
+[[https://img.shields.io/badge/Live_App-Launch_Now-6366F1?style=for-the-badge]](https://dannydcosta777.github.io/subtrack/)
+[[https://img.shields.io/badge/Pro_Lifetime-$4.99+-00F5A0?style=for-the-badge]](https://dannybuilds777.gumroad.com/l/subtrack-pro)
+[[https://img.shields.io/badge/PWA-100%25_Offline-020617?style=for-the-badge]](https://dannydcosta777.github.io/subtrack/)
 
-👉 Try it free: https://dannydcosta777.github.io/subtrack/
-⚡ Lifetime Pro ($4.99 early-bird): https://dannybuilds777.gumroad.com/l/subtrack-pro
+**Private, zero-signup subscription & free-trial tracker PWA.** Built 100% on Android so you never lose money to forgotten renewals again.
 
 ## Features
+- **Free-Trial Countdowns:** Spot trials about to charge before they hit your card.
+- **Quick-Add Presets & Split-Cost Math (`÷2`–`÷6`):** Track solo or shared plans in seconds.
+- **1-Tap Share Card PNG:** Export a clean 1080×1080 dark-mode summary of your monthly/yearly spend.
+- **100% Local & Offline:** No bank logins, no accounts, free JSON Backup/Restore.
+- **Optional Lifetime Pro ($4.99+):** Unlimited subscriptions, 12-Month Renewal Spike Forecast chart, and CSV export.
 
-- **Installable Mobile PWA:** Add directly to your home screen with offline fallback support.
-- **Quick-Add Presets:** One-tap templates for Netflix, Spotify, YouTube Premium, ChatGPT Plus, iCloud+, Canva Pro, Notion Plus, and Amazon Prime.
-- **Split-Cost Shared Plans:** Divide shared plans by 2–6 people to see your true monthly share.
-- **Free-Trial Countdowns:** Highlight active free trials with urgent countdown badges so you cancel before getting charged.
-- **Share My Burn Rate Card:** Generate a clean 1080×1080 dark-mode PNG summary card in one tap.
-- **10-Currency Live FX:** Track plans in USD, EUR, GBP, INR, CAD, AUD, JPY, CHF, SGD, or BRL with live conversion.
-- **Visual Spend Breakdown & Budget Cap:** Interactive category doughnut chart, Monthly Budget Cap progress bar, 7-day renewal alerts, and What-If pause toggles.
-- **Privacy-First:** 100% browser-based (`localStorage`) with free JSON Backup & Restore—no account or bank login needed.
-- **Pro Upgrades ($4.99 one-time):** Unlimited subscriptions (free tier includes 5), 12-Month Renewal Spike Forecast chart, `.ics` calendar renewal reminders, and CSV export.
+## More by Danny Builds
+- **[Danny Builds Studio Hub](https://dannydcosta777.github.io/)** — All zero-signup offline micro-PWAs
+- **[OrbitalZero365](https://dannydcosta777.github.io/orbitalzero365/)** — 365-day neon habit & No Zero Days tracker for 2027
